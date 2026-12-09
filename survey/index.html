@@ -143,6 +143,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px;display:
 .cm{list-style:none;padding:0;margin:6px 0 0}
 .cm li{background:var(--bg);border-radius:10px;padding:8px 12px;margin-bottom:6px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .cm li em{font-style:normal;font-size:12px;color:var(--mute);margin-left:8px}
+.tools[hidden]{display:none}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;align-items:center}
 @media(max-width:600px){.hero{grid-template-columns:1fr}}
 </style>
@@ -161,7 +162,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px;display:
     <div class="rows" id="rows"></div>
     <h2 class="sec" id="voiceH">YOUR VOICE MATTERS</h2>
     <div id="voice"></div>
-    <div class="tools">
+    <div class="tools" id="tools" hidden>
       <button class="btn ghost" id="copy" type="button">คัดลอกสรุปผล (วางใน Excel ได้)</button>
       <span id="copyMsg" class="meta" style="font-size:14px;color:var(--mute)"></span>
     </div>
@@ -265,6 +266,14 @@ function render(){
 }
 render();
 
+// ปุ่ม "คัดลอกสรุปผล" แสดงเฉพาะผู้ดูแลที่เปิดด้วยลิงก์ ?admin=<รหัส> (เก็บเฉพาะ hash ของรหัสไว้ในหน้า)
+const ADMIN_H="d0f3e1d3913327e9053c06251701a69f1cc29214a8e53a4b05562ec313211f6a",AKEY="ct-survey-admin";
+(async()=>{let ok=false;try{ok=localStorage.getItem(AKEY)===ADMIN_H}catch(_){}
+ const k=new URLSearchParams(location.search).get("admin");
+ if(k){try{const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(k)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+  if(h===ADMIN_H){ok=true;try{localStorage.setItem(AKEY,ADMIN_H)}catch(_){}}}catch(_){}
+  history.replaceState(null,"",location.pathname+location.hash)}
+ $("tools").hidden=!ok})();
 $("copy").addEventListener("click",async()=>{
  const all=window.__all||[];const lines=[["ข้อ","หัวข้อ","จำนวนผู้ให้คะแนน","5","4","3","2","1","ไม่ได้ใช้","ค่าเฉลี่ย","S.D.","ระดับ"].join("\t")];
  for(const q of all)lines.push([q.n,q.t,q.k,q.d[5],q.d[4],q.d[3],q.d[2],q.d[1],q.na,q.k?f2(q.avg):"",q.k?f2(q.sd):"",q.k?level(q.avg):""].join("\t"));
