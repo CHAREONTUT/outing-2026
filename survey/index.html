@@ -292,9 +292,9 @@ function setLive(t,ok){$("live").innerHTML=`<i style="${ok?"":"background:#f6b26
 
 // ===== ตั้งค่า: วาง URL ของ Google Apps Script (Web app) ที่ได้จากการ Deploy ตรงนี้ =====
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzUrqOj6rW6yRG64U9KCvf-NlkI4Z8MHKVpv1Zw8k_lZFWmwcQ_xYdI-U2vzHfCkfEFzg/exec";
-const IDKEY="ct-survey-id",MINEKEY="ct-survey-v2-mine";
-let rid=null;try{rid=localStorage.getItem(IDKEY);if(!rid){rid="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem(IDKEY,rid)}}catch(_){rid="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-try{mine=JSON.parse(localStorage.getItem(MINEKEY)||"null");if(mine){fill(mine);$("send").textContent="อัปเดตคำตอบ";$("formNote").textContent="คุณส่งแบบประเมินแล้วจากเครื่องนี้ แก้ไขคำตอบแล้วกด “อัปเดตคำตอบ” ได้"}}catch(_){}
+// ทุกการกดส่ง = ผู้ตอบใหม่ (รหัสใหม่ทุกครั้ง) แล้วล้างฟอร์ม เพื่อให้เครื่องเดียวกันใช้ตอบได้หลายคน
+const newId=()=>"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);const NOTE0=$("formNote").textContent;
+try{localStorage.removeItem("ct-survey-v2-mine");localStorage.removeItem("ct-survey-id")}catch(_){}
 const ready=SCRIPT_URL.startsWith("https://");
 
 async function load(){
@@ -315,10 +315,10 @@ form.addEventListener("submit",async e=>{
  if(!ready){$("formNote").className="note warn";$("formNote").textContent="ระบบยังไม่ได้เชื่อม Google Sheet กรุณาแจ้งผู้จัดงาน (คำตอบที่กรอกไว้ยังอยู่)";return}
  const b=$("send");b.disabled=true;b.textContent="กำลังส่ง…";
  try{
-  await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({id:rid,r:d.r,c:d.c})});
-  mine=d;try{localStorage.setItem(MINEKEY,JSON.stringify(d));localStorage.removeItem(DKEY)}catch(_){}
-  $("formNote").className="note";$("formNote").textContent="ขอบคุณที่ร่วมประเมิน! คำตอบถูกบันทึกแล้ว แก้ไขแล้วกดส่งใหม่ได้ตลอด";b.textContent="อัปเดตคำตอบ";showThanks();setTimeout(load,1500)}
- catch(err){$("formNote").className="note warn";$("formNote").textContent="ส่งไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง";b.textContent=mine?"อัปเดตคำตอบ":"ส่งแบบประเมิน"}
+  await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({id:newId(),r:d.r,c:d.c})});
+  try{localStorage.removeItem(DKEY)}catch(_){}form.reset();document.querySelectorAll(".q.miss").forEach(x=>x.classList.remove("miss"));prog();
+  $("formNote").className="note";$("formNote").textContent=NOTE0;b.textContent="ส่งแบบประเมิน";scrollTo(0,0);showThanks();setTimeout(load,1500)}
+ catch(err){$("formNote").className="note warn";$("formNote").textContent="ส่งไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง";b.textContent="ส่งแบบประเมิน"}
  finally{b.disabled=false}
 });
 }
