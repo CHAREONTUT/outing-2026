@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แบบประเมินความพึงพอใจ CT OUTING 2026 AFTER HOURS</title>
+<meta property="og:title" content="แบบประเมินความพึงพอใจ CT OUTING 2026 AFTER HOURS">
+<meta property="og:description" content="ร่วมให้คะแนนและความคิดเห็นงาน CT Outing 2026 After Hours ที่ AVANI+ Riverside Bangkok Hotel">
+<meta property="og:image" content="https://chareontut.github.io/outing-2026/survey/cover.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, festive but orderly — the CT Outing 2026 After Hours evening, read by HR afterwards.
+   IDEA: an event scorecard that continues the event poster.
+   PICTURE: the event poster as cover, then the live results board.
+   COLOUR and TYPE: the poster's red and cream, white cards, teal-to-red rating scale; Prompt + IBM Plex Sans Thai.
+   LAYOUT: teal band with title and live tally, tabs, then one calm column of question cards / result rows. */
+:root{color-scheme:light dark;--bg:light-dark(#fbf4ec,#1a1112);--card:light-dark(#fff,#261819);--ink:light-dark(#2a1214,#f3e7e4);--mute:light-dark(#7a6062,#b59c9c);--line:light-dark(#ecdcd3,#3e2a2b);--teal:#a3161f;--teal2:light-dark(#f9e0dc,#46201f);--acc:#d4302a;--accs:light-dark(#fde3df,#4f1f1c);--r5:#0f6e7e;--r4:#3fa3a8;--r3:#e5b84a;--r2:#ec8a57;--r1:#d9483b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Prompt,"IBM Plex Sans Thai",sans-serif;font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,16px)}
+button,textarea,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:linear-gradient(180deg,#8f1119 0%,#b51d24 60%,#c4302a 100%);color:#fff;position:relative;overflow:hidden;padding-top:clamp(16px,3vw,32px)}
+.poster{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+.poster img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 18px 40px rgba(60,0,5,.45);border:3px solid rgba(255,255,255,.85)}
+.cover{position:relative;padding-top:clamp(20px,3vw,30px)}
+.org{font-size:14px;opacity:.9;margin-bottom:6px}
+.top h1{font-size:clamp(28px,5vw,44px);line-height:1.1}
+.sub{margin:10px 0 0;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 8px}
+.sub span{background:rgba(255,255,255,.16);padding:3px 12px;border-radius:99px;white-space:nowrap}
+.tally{display:flex;flex-wrap:wrap;gap:12px 28px;margin:20px 0 0;padding-bottom:22px}
+.tally div{display:flex;flex-direction:column}
+.tally b{font:600 28px/1.1 Prompt,sans-serif;font-variant-numeric:tabular-nums}
+.tally span{font-size:13px;opacity:.85}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:rgba(255,255,255,.14);padding:3px 10px;border-radius:99px;align-self:flex-start}
+.live i{width:8px;height:8px;border-radius:50%;background:#7ef0c4;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.tabs{display:flex;gap:4px;position:relative}
+.tabs a{flex:1 1 0;text-align:center;padding:12px 10px;min-height:48px;color:#fff;text-decoration:none;font-weight:600;border-radius:12px 12px 0 0;background:rgba(255,255,255,.1)}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+</style>
+<header class="top">
+  <div class="poster"><img src="cover.jpg" width="1200" height="744" alt="CT Outing 2026 After Hours ที่ Avani+ Riverside Bangkok Hotel"></div>
+  <div class="wrap cover">
+    <div class="org">บริษัท เจริญทัศน์ จำกัด</div>
+    <h1>แบบประเมินความพึงพอใจ CT OUTING 2026 AFTER HOURS</h1>
+    <p class="sub"><span>AVANI+ Riverside Bangkok Hotel</span><span>2 วัน 1 คืน</span></p>
+    <div class="tally">
+      <div><b id="tN">–</b><span>ผู้ตอบแล้ว</span></div>
+      <div><b id="tAvg">–</b><span>คะแนนเฉลี่ยรวม (เต็ม 5)</span></div>
+      <div><b id="tPct">–</b><span>ความพึงพอใจ</span></div>
+      <span class="live" id="live"><i></i>กำลังเชื่อมต่อ…</span>
+    </div>
+    <nav class="tabs">
+      <a href="#form" id="tabForm">ทำแบบประเมิน</a>
+      <a href="#results" id="tabRes">ผลแบบเรียลไทม์</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+main{padding:24px 0 64px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px;color:var(--mute);margin-bottom:18px}
+.note.warn{background:var(--accs);color:var(--ink);border-color:transparent}
+.sec{font-size:20px;margin:30px 0 12px;color:var(--teal)}
+:root[data-theme=dark] .sec{color:#f2a59c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sec{color:#f2a59c}}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px 14px;margin-bottom:12px;scroll-margin-top:16px}
+.q.miss{border-color:var(--acc);box-shadow:0 0 0 2px var(--accs)}
+.q h3{font-size:17px;display:flex;gap:10px}
+.q h3 .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--teal2);display:grid;place-items:center;font-size:14px}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.1fr);gap:6px;margin:14px 0 10px}
+.scale label{position:relative}
+.scale input{position:absolute;opacity:0;inset:0}
+.scale span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;border:1.5px solid var(--line);border-radius:12px;font-size:12.5px;line-height:1.25;text-align:center;padding:4px 2px;cursor:pointer;color:var(--mute)}
+.scale span b{font:600 18px Prompt,sans-serif;color:var(--ink)}
+.scale input:checked+span{background:var(--acc);border-color:var(--acc);color:#fff}
+.scale input:checked+span b{color:#fff}
+.scale input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.scale .na span{border-style:dashed}
+textarea{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:transparent;resize:vertical}
+textarea::placeholder{color:var(--mute)}
+.q.big textarea{min-height:120px;margin-top:12px}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.prog{flex:1 1 180px;font-size:14px;color:var(--mute)}
+.prog div{height:6px;background:var(--line);border-radius:9px;margin-top:6px;overflow:hidden}
+.prog div i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.btn{min-height:48px;padding:0 26px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:wait}
+@media(max-width:600px){.scale{grid-template-columns:repeat(5,minmax(0,1fr))}.scale .na{grid-column:1/-1}.scale .na span{min-height:44px;flex-direction:row;gap:6px}}
+</style>
+<main class="wrap">
+  <section id="vForm">
+    <div class="note" id="formNote">ให้คะแนนแต่ละข้อจาก 5 (พึงพอใจมากที่สุด) ถึง 1 (น้อยที่สุด) และเขียนความคิดเห็นเพิ่มเติมได้ทุกข้อ ถ้าไม่ได้ใช้บริการข้อใด เลือก “ไม่ได้ใช้” ได้ — ไม่มีการแสดงชื่อผู้ตอบในหน้าผล</div>
+    <form id="f" novalidate></form>
+    <div class="bar">
+      <div class="prog"><span id="progT">ตอบแล้ว 0 / 17 ข้อ</span><div><i id="progB"></i></div></div>
+      <button class="btn" id="send" form="f" type="submit">ส่งแบบประเมิน</button>
+    </div>
+  </section>
+
+<style>
+#vRes[hidden],#vForm[hidden]{display:none}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;align-items:center}
+.score{font:600 clamp(56px,11vw,92px)/1 Prompt,sans-serif;color:var(--acc);font-variant-numeric:tabular-nums}
+.score small{font-size:.32em;color:var(--mute)}
+.lvl{font-weight:600;margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ext{font-size:14px;color:var(--mute);margin-top:12px}
+.ext b{color:var(--ink)}
+.rows{margin-top:8px}
+.row{border-bottom:1px solid var(--line);padding:14px 0}
+.row .hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline}
+.row .t{font-weight:600}
+.row .v{font:600 20px Prompt,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .meta{font-size:13px;color:var(--mute);white-space:nowrap}
+.stk{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:8px 0 4px}
+.stk i{display:block;height:100%}
+.tag{font-size:12px;padding:1px 8px;border-radius:99px;margin-left:6px;font-weight:500;vertical-align:2px}
+.tag.hi{background:var(--teal2)}.tag.lo{background:var(--accs)}
+details{margin-top:6px}
+summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px;display:flex;align-items:center}
+.cm{list-style:none;padding:0;margin:6px 0 0}
+.cm li{background:var(--bg);border-radius:10px;padding:8px 12px;margin-bottom:6px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm li em{font-style:normal;font-size:12px;color:var(--mute);margin-left:8px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;align-items:center}
+@media(max-width:600px){.hero{grid-template-columns:1fr}}
+</style>
+  <section id="vRes" hidden>
+    <div class="hero">
+      <div>
+        <div class="score"><span id="rAvg">–</span><small> / 5</small></div>
+        <div class="lvl" id="rLvl">ยังไม่มีผู้ตอบ</div>
+      </div>
+      <div>
+        <div class="legend" id="legend"></div>
+        <div class="ext" id="ext"></div>
+      </div>
+    </div>
+    <h2 class="sec">ผลรายข้อ</h2>
+    <div class="rows" id="rows"></div>
+    <h2 class="sec">18. ความคิดเห็นเพิ่มเติม</h2>
+    <ul class="cm" id="c18"><li>ยังไม่มีความคิดเห็น</li></ul>
+    <div class="tools">
+      <button class="btn ghost" id="copy" type="button">คัดลอกสรุปผล (วางใน Excel ได้)</button>
+      <span id="copyMsg" class="meta" style="font-size:14px;color:var(--mute)"></span>
+    </div>
+    <p class="ext">เกณฑ์แปลผล: 4.51–5.00 มากที่สุด · 3.51–4.50 มาก · 2.51–3.50 ปานกลาง · 1.51–2.50 น้อย · 1.00–1.50 น้อยที่สุด — ข้อที่ตอบ “ไม่ได้ใช้” ไม่นำมาคิดค่าเฉลี่ย</p>
+  </section>
+</main>
+
+<script>
+{
+const SECS=[
+ ["การประชาสัมพันธ์และสถานที่",[[1,"การประชาสัมพันธ์ต่างๆ"],[2,"สถานที่จัดงาน โรงแรม AVANI+ Riverside Bangkok Hotel"],[3,"ห้องพัก โรงแรม AVANI+ Riverside Bangkok Hotel"],[4,"การตกแต่งสถานที่โดยภาพรวม"]]],
+ ["การลงทะเบียนและกิจกรรม",[[5,"การลงทะเบียนหน้างาน"],[6,"กิจกรรมการเล่นเกมส์หมุนวงล้อภายในงาน"],[7,"กิจกรรมแจกของรางวัล Lucky Draw"]]],
+ ["อาหารและเครื่องดื่ม",[[8,"อาหารภายในงาน"],[9,"อาหารเช้า"],[10,"เครื่องดื่มภายในงาน"],[11,"(พิเศษที่จัดให้) : ตู้ไอติม"],[12,"(พิเศษที่จัดให้) : Snacks"]]],
+ ["ความบันเทิงและระยะเวลา",[[13,"ระยะเวลาการจัดงาน"],[14,"ศิลปิน"],[15,"วงดนตรีนักร้องในงาน"],[16,"เวที แสง สี เสียง"],[17,"ระยะเวลา 2 วัน 1 คืน"]]]
+];
+const QS=SECS.flatMap(s=>s[1]);
+const LV=[[5,"มากที่สุด"],[4,"มาก"],[3,"ปานกลาง"],[2,"น้อย"],[1,"น้อยที่สุด"]];
+const COL={5:"var(--r5)",4:"var(--r4)",3:"var(--r3)",2:"var(--r2)",1:"var(--r1)"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const level=a=>a>=4.51?"มากที่สุด":a>=3.51?"มาก":a>=2.51?"ปานกลาง":a>=1.51?"น้อย":"น้อยที่สุด";
+const f2=x=>x.toFixed(2);
+
+const form=$("f");
+form.innerHTML=SECS.map(([name,qs])=>`<h2 class="sec">${name}</h2>`+qs.map(([n,t])=>`
+ <div class="q" id="q${n}"><h3><span class="n">${n}</span><span>${t}</span></h3>
+ <div class="scale" role="radiogroup" aria-label="ข้อ ${n}">
+ ${LV.map(([v,l])=>`<label><input type="radio" name="q${n}" value="${v}"><span><b>${v}</b>${l}</span></label>`).join("")}
+ <label class="na"><input type="radio" name="q${n}" value="0"><span>ไม่ได้ใช้ / ไม่ได้ร่วม</span></label></div>
+ <textarea name="c${n}" rows="1" maxlength="1000" placeholder="ความคิดเห็นเพิ่มเติม (ถ้ามี)"></textarea></div>`).join("")).join("")+
+ `<h2 class="sec">ข้อเสนอแนะ</h2><div class="q big" id="q18"><h3><span class="n">18</span><span>ความคิดเห็นเพิ่มเติม</span></h3><textarea name="c18" maxlength="3000" placeholder="สิ่งที่ชอบ สิ่งที่อยากให้ปรับปรุง หรือไอเดียสำหรับงานครั้งหน้า"></textarea></div>`;
+
+const DKEY="ct-survey-draft";
+function collect(){const r={},c={};for(const [n] of QS){const x=form.querySelector(`input[name=q${n}]:checked`);if(x)r["q"+n]=+x.value;const t=form.elements["c"+n].value.trim();if(t)c["q"+n]=t}const t18=form.elements.c18.value.trim();if(t18)c.q18=t18;return{r,c}}
+function fill(d){if(!d)return;for(const [n] of QS){const v=d.r?.["q"+n];if(v!=null){const x=form.querySelector(`input[name=q${n}][value="${v}"]`);if(x)x.checked=true}form.elements["c"+n].value=d.c?.["q"+n]||""}form.elements.c18.value=d.c?.q18||"";prog()}
+function prog(){const k=Object.keys(collect().r).length;$("progT").textContent=`ตอบแล้ว ${k} / 17 ข้อ`;$("progB").style.width=k/17*100+"%"}
+form.addEventListener("input",e=>{prog();const q=e.target.closest(".q");if(q&&q.querySelector("input:checked"))q.classList.remove("miss");try{localStorage.setItem(DKEY,JSON.stringify(collect()))}catch(_){}});
+try{const d=JSON.parse(localStorage.getItem(DKEY)||"null");if(d)fill(d)}catch(_){}
+
+function route(){const res=location.hash==="#results";$("vRes").hidden=!res;$("vForm").hidden=res;$("tabRes").toggleAttribute("aria-current",res);$("tabForm").toggleAttribute("aria-current",!res);if(res)$("tabRes").setAttribute("aria-current","page");else $("tabForm").setAttribute("aria-current","page")}
+addEventListener("hashchange",route);route();
+
+$("legend").innerHTML=LV.map(([v,l])=>`<span><i style="background:${COL[v]}"></i>${v} ${l}</span>`).join("");
+
+let rows=[],mine=null,loaded=false;
+function stats(n){const d={1:0,2:0,3:0,4:0,5:0};let na=0;for(const r of rows){const v=r.r?.["q"+n];if(v>=1&&v<=5)d[v]++;else if(v===0)na++}const k=d[1]+d[2]+d[3]+d[4]+d[5];const s=[1,2,3,4,5].reduce((a,v)=>a+v*d[v],0);const avg=k?s/k:0;const sd=k>1?Math.sqrt([1,2,3,4,5].reduce((a,v)=>a+d[v]*(v-avg)**2,0)/(k-1)):0;return{d,k,na,avg,sd}}
+function render(){
+ const N=rows.length;const all=QS.map(([n,t])=>({n,t,...stats(n)}));
+ let tot=0,cnt=0;for(const r of rows)for(const [n] of QS){const v=r.r?.["q"+n];if(v>=1&&v<=5){tot+=v;cnt++}}
+ const avg=cnt?tot/cnt:0;
+ $("tN").textContent=N;$("tAvg").textContent=cnt?f2(avg):"–";$("tPct").textContent=cnt?(avg/5*100).toFixed(1)+"%":"–";
+ $("rAvg").textContent=cnt?f2(avg):"–";$("rLvl").textContent=cnt?`พึงพอใจระดับ${level(avg)} · จากผู้ตอบ ${N} คน`:"ยังไม่มีผู้ตอบ";
+ const rated=all.filter(q=>q.k).sort((a,b)=>b.avg-a.avg);const hi=new Set(rated.slice(0,3).map(q=>q.n)),lo=new Set(rated.length>5?rated.slice(-3).map(q=>q.n):[]);
+ $("ext").innerHTML=rated.length?`สูงสุด: <b>${esc(rated[0].t)}</b> (${f2(rated[0].avg)})<br>ต่ำสุด: <b>${esc(rated.at(-1).t)}</b> (${f2(rated.at(-1).avg)})`:"";
+ $("rows").innerHTML=all.map(q=>{
+  const cms=rows.map(r=>[r.c?.["q"+q.n],r.r?.["q"+q.n]]).filter(x=>x[0]);
+  return `<div class="row"><div class="hd"><div class="t">${q.n}. ${esc(q.t)}${hi.has(q.n)?'<span class="tag hi">สูงสุด 3 อันดับ</span>':""}${lo.has(q.n)?'<span class="tag lo">ควรปรับปรุง</span>':""}</div><div class="v">${q.k?f2(q.avg):"–"}</div></div>
+  <div class="stk" role="img" aria-label="การกระจายคะแนน">${q.k?LV.map(([v])=>q.d[v]?`<i style="width:${q.d[v]/q.k*100}%;background:${COL[v]}" title="${v} คะแนน: ${q.d[v]} คน"></i>`:"").join(""):""}</div>
+  <div class="meta">${q.k?`ระดับ${level(q.avg)} · S.D. ${f2(q.sd)} · ${q.k} คน`:"ยังไม่มีคะแนน"}${q.na?` · ไม่ได้ใช้ ${q.na} คน`:""}${q.k?" · "+LV.map(([v])=>`${v}=${q.d[v]}`).join(" "):""}</div>
+  ${cms.length?`<details><summary>ความคิดเห็น ${cms.length} รายการ</summary><ul class="cm">${cms.map(([t,v])=>`<li>${esc(t)}${v>=1?`<em>ให้ ${v} คะแนน</em>`:""}</li>`).join("")}</ul></details>`:""}</div>`}).join("");
+ const c18=rows.map(r=>r.c?.q18).filter(Boolean);
+ $("c18").innerHTML=c18.length?c18.map(t=>`<li>${esc(t)}</li>`).join(""):"<li>ยังไม่มีความคิดเห็น</li>";
+ window.__all=all;window.__avg=avg;window.__cnt=cnt;
+}
+render();
+
+$("copy").addEventListener("click",async()=>{
+ const all=window.__all||[];const lines=[["ข้อ","หัวข้อ","จำนวนผู้ให้คะแนน","5","4","3","2","1","ไม่ได้ใช้","ค่าเฉลี่ย","S.D.","ระดับ"].join("\t")];
+ for(const q of all)lines.push([q.n,q.t,q.k,q.d[5],q.d[4],q.d[3],q.d[2],q.d[1],q.na,q.k?f2(q.avg):"",q.k?f2(q.sd):"",q.k?level(q.avg):""].join("\t"));
+ if(window.__cnt)lines.push(["","รวมทุกข้อ","","","","","","","",f2(window.__avg),"",level(window.__avg)].join("\t"));
+ try{await navigator.clipboard.writeText(lines.join("\n"));$("copyMsg").textContent="คัดลอกแล้ว — วางใน Excel ได้เลย"}catch(_){$("copyMsg").textContent="คัดลอกไม่สำเร็จ ลองอีกครั้ง"}
+});
+
+function setLive(t,ok){$("live").innerHTML=`<i style="${ok?"":"background:#f6b26b;animation:none"}"></i>${esc(t)}`}
+
+// ===== ตั้งค่า: วาง URL ของ Google Apps Script (Web app) ที่ได้จากการ Deploy ตรงนี้ =====
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzUrqOj6rW6yRG64U9KCvf-NlkI4Z8MHKVpv1Zw8k_lZFWmwcQ_xYdI-U2vzHfCkfEFzg/exec";
+const IDKEY="ct-survey-id",MINEKEY="ct-survey-mine";
+let rid=null;try{rid=localStorage.getItem(IDKEY);if(!rid){rid="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem(IDKEY,rid)}}catch(_){rid="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+try{mine=JSON.parse(localStorage.getItem(MINEKEY)||"null");if(mine){fill(mine);$("send").textContent="อัปเดตคำตอบ";$("formNote").textContent="คุณส่งแบบประเมินแล้วจากเครื่องนี้ แก้ไขคำตอบแล้วกด “อัปเดตคำตอบ” ได้"}}catch(_){}
+const ready=SCRIPT_URL.startsWith("https://");
+
+async function load(){
+ if(!ready){setLive("ยังไม่ได้ตั้งค่า Google Sheet",false);return}
+ try{const r=await fetch(SCRIPT_URL+"?action=results&t="+Date.now());const j=await r.json();
+  rows=(j.rows||[]).filter(x=>x&&x.r);loaded=true;render();
+  const n=new Date();setLive("อัปเดต "+[n.getHours(),n.getMinutes(),n.getSeconds()].map(x=>String(x).padStart(2,"0")).join(":"),true)}
+ catch(_){setLive(loaded?"เชื่อมต่อสะดุด กำลังลองใหม่…":"โหลดผลไม่ได้",false)}
+}
+load();setInterval(()=>{if(!document.hidden)load()},15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+
+form.addEventListener("submit",async e=>{
+ e.preventDefault();
+ const d=collect();const miss=QS.filter(([n])=>d.r["q"+n]==null).map(([n])=>n);
+ document.querySelectorAll(".q.miss").forEach(x=>x.classList.remove("miss"));
+ if(miss.length){miss.forEach(n=>$("q"+n).classList.add("miss"));$("q"+miss[0]).scrollIntoView({behavior:"smooth",block:"start"});$("formNote").className="note warn";$("formNote").textContent=`ยังไม่ได้ให้คะแนน ${miss.length} ข้อ (ข้อ ${miss.join(", ")}) — ถ้าไม่ได้ใช้บริการ เลือก “ไม่ได้ใช้”`;return}
+ if(!ready){$("formNote").className="note warn";$("formNote").textContent="ระบบยังไม่ได้เชื่อม Google Sheet กรุณาแจ้งผู้จัดงาน (คำตอบที่กรอกไว้ยังอยู่)";return}
+ const b=$("send");b.disabled=true;b.textContent="กำลังส่ง…";
+ try{
+  await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({id:rid,r:d.r,c:d.c})});
+  mine=d;try{localStorage.setItem(MINEKEY,JSON.stringify(d));localStorage.removeItem(DKEY)}catch(_){}
+  $("formNote").className="note";$("formNote").textContent="ขอบคุณที่ร่วมประเมิน! คำตอบถูกบันทึกแล้ว แก้ไขแล้วกดส่งใหม่ได้ตลอด";b.textContent="อัปเดตคำตอบ";location.hash="#results";setTimeout(load,1500)}
+ catch(err){$("formNote").className="note warn";$("formNote").textContent="ส่งไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง";b.textContent=mine?"อัปเดตคำตอบ":"ส่งแบบประเมิน"}
+ finally{b.disabled=false}
+});
+}
+</script>
+</body>
+</html>
