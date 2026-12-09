@@ -89,7 +89,11 @@ main{padding:24px 0 64px}
 .scale .na span{border-style:dashed}
 textarea{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:transparent;resize:vertical}
 textarea::placeholder{color:var(--mute)}
-.q.big textarea{min-height:120px;margin-top:12px}
+.q.big textarea{min-height:120px;margin-top:10px}
+.q h3 .en{display:block;font:500 12.5px "IBM Plex Sans Thai",sans-serif;color:var(--mute);margin-top:2px}
+.q .desc{display:block;margin:8px 0 0 40px;font-size:14.5px;color:var(--mute)}
+.vsub{margin:-6px 0 14px;color:var(--mute);font-size:14.5px}
+@media(max-width:600px){.q .desc{margin-left:0}}
 .bar{position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .prog{flex:1 1 180px;font-size:14px;color:var(--mute)}
 .prog div{height:6px;background:var(--line);border-radius:9px;margin-top:6px;overflow:hidden}
@@ -101,10 +105,10 @@ textarea::placeholder{color:var(--mute)}
 </style>
 <main class="wrap">
   <section id="vForm">
-    <div class="note" id="formNote">ให้คะแนนแต่ละข้อจาก 5 (พึงพอใจมากที่สุด) ถึง 1 (น้อยที่สุด) และเขียนความคิดเห็นเพิ่มเติมได้ทุกข้อ ถ้าไม่ได้ใช้บริการข้อใด เลือก “ไม่ได้ใช้” ได้ — ไม่มีการแสดงชื่อผู้ตอบในหน้าผล</div>
+    <div class="note" id="formNote">ให้คะแนนแต่ละข้อจาก 5 (พึงพอใจมากที่สุด) ถึง 1 (น้อยที่สุด) และเขียนความคิดเห็นเพิ่มเติมได้ทุกข้อ ถ้าไม่ได้ร่วมกิจกรรมหรือไม่ได้ใช้บริการข้อใด เลือก “N/A” ได้ — ไม่มีการแสดงชื่อผู้ตอบในหน้าผล</div>
     <form id="f" novalidate></form>
     <div class="bar">
-      <div class="prog"><span id="progT">ตอบแล้ว 0 / 17 ข้อ</span><div><i id="progB"></i></div></div>
+      <div class="prog"><span id="progT">ให้คะแนนแล้ว 0 / 15 ข้อ</span><div><i id="progB"></i></div></div>
       <button class="btn" id="send" form="f" type="submit">ส่งแบบประเมิน</button>
     </div>
   </section>
@@ -150,25 +154,56 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px;display:
     </div>
     <h2 class="sec">ผลรายข้อ</h2>
     <div class="rows" id="rows"></div>
-    <h2 class="sec">18. ความคิดเห็นเพิ่มเติม</h2>
-    <ul class="cm" id="c18"><li>ยังไม่มีความคิดเห็น</li></ul>
+    <h2 class="sec" id="voiceH">YOUR VOICE MATTERS</h2>
+    <div id="voice"></div>
     <div class="tools">
       <button class="btn ghost" id="copy" type="button">คัดลอกสรุปผล (วางใน Excel ได้)</button>
       <span id="copyMsg" class="meta" style="font-size:14px;color:var(--mute)"></span>
     </div>
-    <p class="ext">เกณฑ์แปลผล: 4.51–5.00 มากที่สุด · 3.51–4.50 มาก · 2.51–3.50 ปานกลาง · 1.51–2.50 น้อย · 1.00–1.50 น้อยที่สุด — ข้อที่ตอบ “ไม่ได้ใช้” ไม่นำมาคิดค่าเฉลี่ย</p>
+    <p class="ext">เกณฑ์แปลผล: 4.51–5.00 มากที่สุด · 3.51–4.50 มาก · 2.51–3.50 ปานกลาง · 1.51–2.50 น้อย · 1.00–1.50 น้อยที่สุด — ข้อที่ตอบ “N/A” ไม่นำมาคิดค่าเฉลี่ย</p>
   </section>
 </main>
 
+<style>
+#thanks{border:0;padding:0;max-width:min(560px,calc(100vw - 32px));width:100%;border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(40,0,5,.45);overflow:hidden}
+#thanks::backdrop{background:rgba(40,8,10,.6);backdrop-filter:blur(3px)}
+#thanks[open]{animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.ty-hd{background:linear-gradient(180deg,#8f1119 0%,#b51d24 60%,#c4302a 100%);color:#fff;text-align:center;padding:28px 24px 24px}
+.ty-heart{font-size:44px;line-height:1;display:block;margin-bottom:10px}
+.ty-hd h2{font-size:clamp(20px,4.6vw,24px);line-height:1.35}
+.ty-bd{padding:22px 24px 8px;max-height:50vh;overflow-y:auto}
+.ty-bd p{margin:0 0 14px}
+.ty-bd p.ty-end{font-weight:600;color:var(--teal)}
+.ty-ft{display:flex;gap:10px;padding:12px 24px 24px;flex-wrap:wrap}
+.ty-ft button{flex:1 1 160px;min-height:48px;border-radius:12px;font-weight:600;cursor:pointer;border:2px solid var(--teal)}
+#tyRes{background:var(--teal);color:#fff}
+#tyClose{background:transparent;color:var(--teal)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ty-bd p.ty-end{color:#f3a19a}:root:not([data-theme=light]) #tyClose{color:#f3a19a;border-color:#f3a19a}}
+:root[data-theme=dark] .ty-bd p.ty-end{color:#f3a19a}
+:root[data-theme=dark] #tyClose{color:#f3a19a;border-color:#f3a19a}
+</style>
+<dialog id="thanks" aria-labelledby="tyT">
+  <div class="ty-hd">
+    <span class="ty-heart" aria-hidden="true">❤️</span>
+    <h2 id="tyT">ขอขอบคุณสมาชิกทุกท่านเป็นอย่างยิ่ง ที่สละเวลาเข้าร่วมตอบแบบประเมินความพึงพอใจในครั้งนี้</h2>
+  </div>
+  <div class="ty-bd">
+    <p>ทุกความคิดเห็นและข้อเสนอแนะของสมาชิกมีคุณค่าและเป็นประโยชน์อย่างยิ่งต่อการนำไปพัฒนาและปรับปรุงการจัดกิจกรรมครั้งใหม่ให้ดียิ่งขึ้น</p>
+    <p>ทีมผู้จัดงานหวังเป็นอย่างยิ่งว่าจะได้มีโอกาสต้อนรับทุกคนอีกครั้งในกิจกรรมปีหน้า และหวังว่าจะได้ร่วมสร้างประสบการณ์ดี ๆ และความประทับใจไปด้วยกันอีกครั้ง</p>
+    <p class="ty-end">ขอบคุณสมาชิกทุกคนจากใจ แล้วพบกันใหม่ในกิจกรรมปีหน้านะคะ ❤️</p>
+  </div>
+  <div class="ty-ft">
+    <button type="button" id="tyRes">ดูผลการประเมิน</button>
+    <button type="button" id="tyClose">ปิด</button>
+  </div>
+</dialog>
+
 <script>
 {
-const SECS=[
- ["การประชาสัมพันธ์และสถานที่",[[1,"การประชาสัมพันธ์ต่างๆ"],[2,"สถานที่จัดงาน โรงแรม AVANI+ Riverside Bangkok Hotel"],[3,"ห้องพัก โรงแรม AVANI+ Riverside Bangkok Hotel"],[4,"การตกแต่งสถานที่โดยภาพรวม"]]],
- ["การลงทะเบียนและกิจกรรม",[[5,"การลงทะเบียนหน้างาน"],[6,"กิจกรรมการเล่นเกมส์หมุนวงล้อภายในงาน"],[7,"กิจกรรมแจกของรางวัล Lucky Draw"]]],
- ["อาหารและเครื่องดื่ม",[[8,"อาหารภายในงาน"],[9,"อาหารเช้า"],[10,"เครื่องดื่มภายในงาน"],[11,"(พิเศษที่จัดให้) : ตู้ไอติม"],[12,"(พิเศษที่จัดให้) : Snacks"]]],
- ["ความบันเทิงและระยะเวลา",[[13,"ระยะเวลาการจัดงาน"],[14,"ศิลปิน"],[15,"วงดนตรีนักร้องในงาน"],[16,"เวที แสง สี เสียง"],[17,"ระยะเวลา 2 วัน 1 คืน"]]]
-];
-const QS=SECS.flatMap(s=>s[1]);
+const QS=[[1, "ความพึงพอใจในภาพรวม", "Overall Experience", "ความพึงพอใจและความประทับใจโดยรวม"], [2, "การประชาสัมพันธ์", "Communication", "การประชาสัมพันธ์ก่อนงาน ความชัดเจนของข้อมูล"], [3, "สถานที่และบรรยากาศ", "Venue & Atmosphere", "สถานที่ ธีมงาน การตกแต่ง แสง สี เสียง"], [4, "การลงทะเบียน", "Registration", "การลงทะเบียน ความสะดวกและรวดเร็ว"], [5, "ห้องพัก", "Accommodation", "ห้องพัก ความสะอาด และสิ่งอำนวยความสะดวก"], [6, "อาหาร เครื่องดื่ม ขนม และไอศครีม", "Food, Beverages, Snacks, and Ice Cream", "รสชาติ คุณภาพ ปริมาณ และความหลากหลาย"], [7, "ความบันเทิง", "Entertainment", "ศิลปิน ดนตรี การแสดง และความสนุกสนาน"], [8, "การจับรางวัลและของรางวัล", "Lucky Draw & Rewards", "ของรางวัล รูปแบบการจับรางวัล"], [9, "การมอบรางวัลพนักงานดีเด่น", "Best Performance Award", "รูปแบบการมอบรางวัล"], [10, "การบริหารจัดการงาน", "Event Management", "ลำดับกิจกรรม ระยะเวลา การบริหารจัดการงาน"], [11, "การดูแลของทีมงาน", "HR & Staff Services", "การดูแลและอำนวยความสะดวกของทีมงาน"], [12, "การบริการจุดปฐมพยาบาล", "First Aid & Medical Services", "ความพร้อมของจุดปฐมพยาบาลและรถพยาบาล ความสะดวกในการเข้าถึง การดูแลของเจ้าหน้าที่ และความรวดเร็วในการให้บริการ"], [13, "ประสบการณ์ของผู้ติดตาม", "Family Experience", "ความประทับใจในการเปิดโอกาสให้ครอบครัวหรือผู้ติดตามเข้าร่วม"], [14, "ความผูกพันต่อองค์กร", "Employee Engagement", "ความผูกพัน ความภาคภูมิใจ และความรู้สึกที่มีต่อองค์กร"], [15, "ความคาดหวังในอนาคต", "Future Expectations", "ความคาดหวังต่อการจัดงานในปีถัดไป"]];
+const OQ=[[1, "ความประทับใจที่สุด", "Most Memorable Moment", "สิ่งที่คุณประทับใจมากที่สุดในงานครั้งนี้คืออะไร"], [2, "สิ่งที่ควรคงไว้", "Keep It", "สิ่งใดที่คุณอยากให้บริษัทจัดต่อไปในทุก ๆ ปี"], [3, "สิ่งที่ควรปรับปรุง", "Improve It", "สิ่งใดที่คุณอยากให้ทีมผู้จัดงานปรับปรุง"], [4, "ความคาดหวังในปีถัดไป", "Next Outing", "หากคุณสามารถออกแบบงาน Outing ปีหน้าได้ คุณอยากให้เป็นงานรูปแบบใด"], [5, "ข้อความถึง CT", "Message to CT", "มีอะไรที่คุณอยากบอกกับผู้บริหาร ทีม HR หรือทีมผู้จัดงานหรือไม่"]];
+const VOICE_T="YOUR VOICE MATTERS — เปิดพื้นที่ให้พนักงานแสดงความคิดเห็น",VOICE_S="คำถามปลายเปิด 5 ข้อ • ตอบตามความสมัครใจ เพื่อพัฒนาการจัดงานครั้งต่อไป";
 const LV=[[5,"มากที่สุด"],[4,"มาก"],[3,"ปานกลาง"],[2,"น้อย"],[1,"น้อยที่สุด"]];
 const COL={5:"var(--r5)",4:"var(--r4)",3:"var(--r3)",2:"var(--r2)",1:"var(--r1)"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -177,18 +212,22 @@ const level=a=>a>=4.51?"มากที่สุด":a>=3.51?"มาก":a>=2.51
 const f2=x=>x.toFixed(2);
 
 const form=$("f");
-form.innerHTML=SECS.map(([name,qs])=>`<h2 class="sec">${name}</h2>`+qs.map(([n,t])=>`
- <div class="q" id="q${n}"><h3><span class="n">${n}</span><span>${t}</span></h3>
- <div class="scale" role="radiogroup" aria-label="ข้อ ${n}">
+form.innerHTML=`<h2 class="sec">หัวข้อการประเมิน</h2>`+QS.map(([n,t,en,ds])=>`
+ <div class="q" id="q${n}"><h3><span class="n">${n}</span><span>${esc(t)}<small class="en">${esc(en)}</small></span></h3>
+ <p class="desc">${esc(ds)}</p>
+ <div class="scale" role="radiogroup" aria-label="ข้อ ${n} ${esc(t)}">
  ${LV.map(([v,l])=>`<label><input type="radio" name="q${n}" value="${v}"><span><b>${v}</b>${l}</span></label>`).join("")}
- <label class="na"><input type="radio" name="q${n}" value="0"><span>ไม่ได้ใช้ / ไม่ได้ร่วม</span></label></div>
- <textarea name="c${n}" rows="1" maxlength="1000" placeholder="ความคิดเห็นเพิ่มเติม (ถ้ามี)"></textarea></div>`).join("")).join("")+
- `<h2 class="sec">ข้อเสนอแนะ</h2><div class="q big" id="q18"><h3><span class="n">18</span><span>ความคิดเห็นเพิ่มเติม</span></h3><textarea name="c18" maxlength="3000" placeholder="สิ่งที่ชอบ สิ่งที่อยากให้ปรับปรุง หรือไอเดียสำหรับงานครั้งหน้า"></textarea></div>`;
+ <label class="na"><input type="radio" name="q${n}" value="0"><span><b>N/A</b>ไม่ได้ร่วม / ไม่ได้ใช้</span></label></div>
+ <textarea name="c${n}" rows="1" maxlength="1000" placeholder="ความคิดเห็นเพิ่มเติม (ถ้ามี)"></textarea></div>`).join("")+
+ `<h2 class="sec">${esc(VOICE_T)}</h2><p class="vsub">${esc(VOICE_S)}</p>`+OQ.map(([n,t,en,ql])=>`
+ <div class="q big" id="v${n}"><h3><span class="n">${n}</span><span>${esc(t)}<small class="en">${esc(en)}</small></span></h3>
+ <label class="desc" for="tv${n}">${esc(ql)}</label>
+ <textarea id="tv${n}" name="v${n}" maxlength="3000" placeholder="พิมพ์คำตอบของคุณ (ไม่บังคับ)"></textarea></div>`).join("");
 
-const DKEY="ct-survey-draft";
-function collect(){const r={},c={};for(const [n] of QS){const x=form.querySelector(`input[name=q${n}]:checked`);if(x)r["q"+n]=+x.value;const t=form.elements["c"+n].value.trim();if(t)c["q"+n]=t}const t18=form.elements.c18.value.trim();if(t18)c.q18=t18;return{r,c}}
-function fill(d){if(!d)return;for(const [n] of QS){const v=d.r?.["q"+n];if(v!=null){const x=form.querySelector(`input[name=q${n}][value="${v}"]`);if(x)x.checked=true}form.elements["c"+n].value=d.c?.["q"+n]||""}form.elements.c18.value=d.c?.q18||"";prog()}
-function prog(){const k=Object.keys(collect().r).length;$("progT").textContent=`ตอบแล้ว ${k} / 17 ข้อ`;$("progB").style.width=k/17*100+"%"}
+const DKEY="ct-survey-v2-draft";
+function collect(){const r={},c={};for(const [n] of QS){const x=form.querySelector(`input[name=q${n}]:checked`);if(x)r["q"+n]=+x.value;const t=form.elements["c"+n].value.trim();if(t)c["q"+n]=t}for(const [n] of OQ){const t=form.elements["v"+n].value.trim();if(t)c["v"+n]=t}return{r,c}}
+function fill(d){if(!d)return;for(const [n] of QS){const v=d.r?.["q"+n];if(v!=null){const x=form.querySelector(`input[name=q${n}][value="${v}"]`);if(x)x.checked=true}form.elements["c"+n].value=d.c?.["q"+n]||""}for(const [n] of OQ)form.elements["v"+n].value=d.c?.["v"+n]||"";prog()}
+function prog(){const k=Object.keys(collect().r).length;$("progT").textContent=`ให้คะแนนแล้ว ${k} / ${QS.length} ข้อ`;$("progB").style.width=k/QS.length*100+"%"}
 form.addEventListener("input",e=>{prog();const q=e.target.closest(".q");if(q&&q.querySelector("input:checked"))q.classList.remove("miss");try{localStorage.setItem(DKEY,JSON.stringify(collect()))}catch(_){}});
 try{const d=JSON.parse(localStorage.getItem(DKEY)||"null");if(d)fill(d)}catch(_){}
 
@@ -211,10 +250,12 @@ function render(){
   const cms=rows.map(r=>[r.c?.["q"+q.n],r.r?.["q"+q.n]]).filter(x=>x[0]);
   return `<div class="row"><div class="hd"><div class="t">${q.n}. ${esc(q.t)}${hi.has(q.n)?'<span class="tag hi">สูงสุด 3 อันดับ</span>':""}${lo.has(q.n)?'<span class="tag lo">ควรปรับปรุง</span>':""}</div><div class="v">${q.k?f2(q.avg):"–"}</div></div>
   <div class="stk" role="img" aria-label="การกระจายคะแนน">${q.k?LV.map(([v])=>q.d[v]?`<i style="width:${q.d[v]/q.k*100}%;background:${COL[v]}" title="${v} คะแนน: ${q.d[v]} คน"></i>`:"").join(""):""}</div>
-  <div class="meta">${q.k?`ระดับ${level(q.avg)} · S.D. ${f2(q.sd)} · ${q.k} คน`:"ยังไม่มีคะแนน"}${q.na?` · ไม่ได้ใช้ ${q.na} คน`:""}${q.k?" · "+LV.map(([v])=>`${v}=${q.d[v]}`).join(" "):""}</div>
+  <div class="meta">${q.k?`ระดับ${level(q.avg)} · S.D. ${f2(q.sd)} · ${q.k} คน`:"ยังไม่มีคะแนน"}${q.na?` · N/A ${q.na} คน`:""}${q.k?" · "+LV.map(([v])=>`${v}=${q.d[v]}`).join(" "):""}</div>
   ${cms.length?`<details><summary>ความคิดเห็น ${cms.length} รายการ</summary><ul class="cm">${cms.map(([t,v])=>`<li>${esc(t)}${v>=1?`<em>ให้ ${v} คะแนน</em>`:""}</li>`).join("")}</ul></details>`:""}</div>`}).join("");
- const c18=rows.map(r=>r.c?.q18).filter(Boolean);
- $("c18").innerHTML=c18.length?c18.map(t=>`<li>${esc(t)}</li>`).join(""):"<li>ยังไม่มีความคิดเห็น</li>";
+ $("voiceH").textContent=VOICE_T;
+ $("voice").innerHTML=OQ.map(([n,t,en,ql])=>{const a=rows.map(r=>r.c?.["v"+n]).filter(Boolean);
+  return `<div class="row"><div class="t">${n}. ${esc(t)}</div><div class="meta" style="white-space:normal">${esc(ql)}</div>
+  ${a.length?`<details><summary>คำตอบ ${a.length} รายการ</summary><ul class="cm">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:`<div class="meta">ยังไม่มีคำตอบ</div>`}</div>`}).join("");
  window.__all=all;window.__avg=avg;window.__cnt=cnt;
 }
 render();
@@ -223,14 +264,21 @@ $("copy").addEventListener("click",async()=>{
  const all=window.__all||[];const lines=[["ข้อ","หัวข้อ","จำนวนผู้ให้คะแนน","5","4","3","2","1","ไม่ได้ใช้","ค่าเฉลี่ย","S.D.","ระดับ"].join("\t")];
  for(const q of all)lines.push([q.n,q.t,q.k,q.d[5],q.d[4],q.d[3],q.d[2],q.d[1],q.na,q.k?f2(q.avg):"",q.k?f2(q.sd):"",q.k?level(q.avg):""].join("\t"));
  if(window.__cnt)lines.push(["","รวมทุกข้อ","","","","","","","",f2(window.__avg),"",level(window.__avg)].join("\t"));
+ for(const [n,t] of OQ)lines.push(["V"+n,t,rows.filter(r=>r.c?.["v"+n]).length+" คำตอบ"].join("\t"));
  try{await navigator.clipboard.writeText(lines.join("\n"));$("copyMsg").textContent="คัดลอกแล้ว — วางใน Excel ได้เลย"}catch(_){$("copyMsg").textContent="คัดลอกไม่สำเร็จ ลองอีกครั้ง"}
 });
+
+const ty=$("thanks");
+function showThanks(){try{ty.showModal()}catch(_){ty.setAttribute("open","")}$("tyRes").focus()}
+$("tyRes").addEventListener("click",()=>{ty.close();location.hash="#results";scrollTo(0,0)});
+$("tyClose").addEventListener("click",()=>ty.close());
+ty.addEventListener("click",e=>{if(e.target===ty)ty.close()});
 
 function setLive(t,ok){$("live").innerHTML=`<i style="${ok?"":"background:#f6b26b;animation:none"}"></i>${esc(t)}`}
 
 // ===== ตั้งค่า: วาง URL ของ Google Apps Script (Web app) ที่ได้จากการ Deploy ตรงนี้ =====
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzUrqOj6rW6yRG64U9KCvf-NlkI4Z8MHKVpv1Zw8k_lZFWmwcQ_xYdI-U2vzHfCkfEFzg/exec";
-const IDKEY="ct-survey-id",MINEKEY="ct-survey-mine";
+const IDKEY="ct-survey-id",MINEKEY="ct-survey-v2-mine";
 let rid=null;try{rid=localStorage.getItem(IDKEY);if(!rid){rid="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem(IDKEY,rid)}}catch(_){rid="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 try{mine=JSON.parse(localStorage.getItem(MINEKEY)||"null");if(mine){fill(mine);$("send").textContent="อัปเดตคำตอบ";$("formNote").textContent="คุณส่งแบบประเมินแล้วจากเครื่องนี้ แก้ไขคำตอบแล้วกด “อัปเดตคำตอบ” ได้"}}catch(_){}
 const ready=SCRIPT_URL.startsWith("https://");
@@ -249,13 +297,13 @@ form.addEventListener("submit",async e=>{
  e.preventDefault();
  const d=collect();const miss=QS.filter(([n])=>d.r["q"+n]==null).map(([n])=>n);
  document.querySelectorAll(".q.miss").forEach(x=>x.classList.remove("miss"));
- if(miss.length){miss.forEach(n=>$("q"+n).classList.add("miss"));$("q"+miss[0]).scrollIntoView({behavior:"smooth",block:"start"});$("formNote").className="note warn";$("formNote").textContent=`ยังไม่ได้ให้คะแนน ${miss.length} ข้อ (ข้อ ${miss.join(", ")}) — ถ้าไม่ได้ใช้บริการ เลือก “ไม่ได้ใช้”`;return}
+ if(miss.length){miss.forEach(n=>$("q"+n).classList.add("miss"));$("q"+miss[0]).scrollIntoView({behavior:"smooth",block:"start"});$("formNote").className="note warn";$("formNote").textContent=`ยังไม่ได้ให้คะแนน ${miss.length} ข้อ (ข้อ ${miss.join(", ")}) — ถ้าไม่ได้ร่วมหรือไม่ได้ใช้บริการ เลือก “N/A”`;return}
  if(!ready){$("formNote").className="note warn";$("formNote").textContent="ระบบยังไม่ได้เชื่อม Google Sheet กรุณาแจ้งผู้จัดงาน (คำตอบที่กรอกไว้ยังอยู่)";return}
  const b=$("send");b.disabled=true;b.textContent="กำลังส่ง…";
  try{
   await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({id:rid,r:d.r,c:d.c})});
   mine=d;try{localStorage.setItem(MINEKEY,JSON.stringify(d));localStorage.removeItem(DKEY)}catch(_){}
-  $("formNote").className="note";$("formNote").textContent="ขอบคุณที่ร่วมประเมิน! คำตอบถูกบันทึกแล้ว แก้ไขแล้วกดส่งใหม่ได้ตลอด";b.textContent="อัปเดตคำตอบ";location.hash="#results";setTimeout(load,1500)}
+  $("formNote").className="note";$("formNote").textContent="ขอบคุณที่ร่วมประเมิน! คำตอบถูกบันทึกแล้ว แก้ไขแล้วกดส่งใหม่ได้ตลอด";b.textContent="อัปเดตคำตอบ";showThanks();setTimeout(load,1500)}
  catch(err){$("formNote").className="note warn";$("formNote").textContent="ส่งไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง";b.textContent=mine?"อัปเดตคำตอบ":"ส่งแบบประเมิน"}
  finally{b.disabled=false}
 });

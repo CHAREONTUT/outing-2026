@@ -14,31 +14,38 @@
 const SHEET_ID = '1r3Uctvob52bsTt41l5N-C42PyPYljwreBkcE-y7T6Ag';
 const SHEET_NAME = 'Responses';
 const QUESTIONS = [
-  'การประชาสัมพันธ์ต่างๆ',
-  'สถานที่จัดงาน โรงแรม AVANI+ Riverside Bangkok Hotel',
-  'ห้องพัก โรงแรม AVANI+ Riverside Bangkok Hotel',
-  'การตกแต่งสถานที่โดยภาพรวม',
-  'การลงทะเบียนหน้างาน',
-  'กิจกรรมการเล่นเกมส์หมุนวงล้อภายในงาน',
-  'กิจกรรมแจกของรางวัล Lucky Draw',
-  'อาหารภายในงาน',
-  'อาหารเช้า',
-  'เครื่องดื่มภายในงาน',
-  '(พิเศษที่จัดให้) : ตู้ไอติม',
-  '(พิเศษที่จัดให้) : Snacks',
-  'ระยะเวลาการจัดงาน',
-  'ศิลปิน',
-  'วงดนตรีนักร้องในงาน',
-  'เวที แสง สี เสียง',
-  'ระยะเวลา 2 วัน 1 คืน'
+  "ความพึงพอใจในภาพรวม",
+  "การประชาสัมพันธ์",
+  "สถานที่และบรรยากาศ",
+  "การลงทะเบียน",
+  "ห้องพัก",
+  "อาหาร เครื่องดื่ม ขนม และไอศครีม",
+  "ความบันเทิง",
+  "การจับรางวัลและของรางวัล",
+  "การมอบรางวัลพนักงานดีเด่น",
+  "การบริหารจัดการงาน",
+  "การดูแลของทีมงาน",
+  "การบริการจุดปฐมพยาบาล",
+  "ประสบการณ์ของผู้ติดตาม",
+  "ความผูกพันต่อองค์กร",
+  "ความคาดหวังในอนาคต"
 ];
-const N = QUESTIONS.length; // 17
+const N = QUESTIONS.length; // 15
+// คำถามปลายเปิด YOUR VOICE MATTERS
+const OPEN = [
+  "ความประทับใจที่สุด",
+  "สิ่งที่ควรคงไว้",
+  "สิ่งที่ควรปรับปรุง",
+  "ความคาดหวังในปีถัดไป",
+  "ข้อความถึง CT"
+];
+const M = OPEN.length; // 5
 
 function headers_() {
   const h = ['เวลาที่ส่ง', 'รหัสผู้ตอบ'];
   QUESTIONS.forEach((q, i) => h.push(`ข้อ ${i + 1} คะแนน: ${q}`));
   QUESTIONS.forEach((q, i) => h.push(`ข้อ ${i + 1} ความคิดเห็น`));
-  h.push('ข้อ 18 ความคิดเห็นเพิ่มเติม');
+  OPEN.forEach((q, i) => h.push(`ความคิดเห็น ${i + 1}: ${q}`));
   return h;
 }
 
@@ -72,7 +79,7 @@ function doPost(e) {
       row.push(v >= 1 && v <= 5 ? v : (v === 0 ? 'ไม่ได้ใช้' : ''));
     }
     for (let i = 1; i <= N; i++) row.push(clean_(c['q' + i], 1000));
-    row.push(clean_(c.q18, 3000));
+    for (let i = 1; i <= M; i++) row.push(clean_(c['v' + i], 3000));
 
     const sh = sheet_();
     const last = sh.getLastRow();
@@ -95,7 +102,7 @@ function doGet(e) {
   const last = sh.getLastRow();
   const rows = [];
   if (last > 1) {
-    const vals = sh.getRange(2, 1, last - 1, 2 + N * 2 + 1).getValues();
+    const vals = sh.getRange(2, 1, last - 1, 2 + N * 2 + M).getValues();
     vals.forEach(v => {
       const r = {}, c = {};
       for (let i = 1; i <= N; i++) {
@@ -105,7 +112,7 @@ function doGet(e) {
         const t = v[1 + N + i];
         if (t) c['q' + i] = String(t);
       }
-      if (v[2 + N * 2]) c.q18 = String(v[2 + N * 2]);
+      for (let i = 1; i <= M; i++) if (v[1 + N * 2 + i]) c['v' + i] = String(v[1 + N * 2 + i]);
       rows.push({ r, c });
     });
   }
