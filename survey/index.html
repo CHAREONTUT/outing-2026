@@ -151,8 +151,19 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px;display:
 .tools[hidden]{display:none}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;align-items:center}
 @media(max-width:600px){.hero{grid-template-columns:1fr}}
+.back{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--teal2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:16px;font-size:15px}
+.back[hidden]{display:none}
+.back span{flex:1 1 220px}
+.back b{font-variant-numeric:tabular-nums}
+.back button{min-height:40px;padding:0 14px;border-radius:10px;font-weight:600;cursor:pointer;border:2px solid var(--teal);background:transparent;color:inherit}
+.back button#backNow{background:var(--teal);color:#fff}
 </style>
   <section id="vRes" hidden>
+    <div class="back" id="back" hidden role="status">
+      <span>กลับไปหน้าแบบประเมินอัตโนมัติใน <b id="backN">60</b> วินาที</span>
+      <button type="button" id="backStay">อยู่ต่อ</button>
+      <button type="button" id="backNow">กลับตอนนี้</button>
+    </div>
     <div class="hero">
       <div>
         <div class="score"><span id="rAvg">–</span><small> / 5</small></div>
@@ -206,7 +217,6 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px;display:
   </div>
   <div class="ty-ft">
     <button type="button" id="tyRes">ดูผลการประเมิน</button>
-    <button type="button" id="tyClose">ปิด</button>
   </div>
 </dialog>
 
@@ -288,10 +298,19 @@ $("copy").addEventListener("click",async()=>{
 });
 
 const ty=$("thanks");
-function showThanks(){try{ty.showModal()}catch(_){ty.setAttribute("open","")}$("tyRes").focus()}
-$("tyRes").addEventListener("click",()=>{ty.close();location.hash="#results";scrollTo(0,0)});
-$("tyClose").addEventListener("click",()=>ty.close());
-ty.addEventListener("click",e=>{if(e.target===ty)ty.close()});
+// หลังส่ง: ขึ้นคำขอบคุณ (ปิดเองใน 15 วิ) -> อยู่หน้าผลเรียลไทม์ 60 วิให้ได้อ่าน -> กลับหน้าแบบประเมินว่าง ๆ ให้คนถัดไป
+const STAY=60,TY_AUTO=15;let backT=null,tyT=null,left=0;
+function stopBack(){clearInterval(backT);backT=null;$("back").hidden=true}
+function startBack(){stopBack();left=STAY;$("backN").textContent=left;$("back").hidden=false;
+ backT=setInterval(()=>{left--;$("backN").textContent=left;if(left<=0){stopBack();location.hash="#form";scrollTo(0,0)}},1000)}
+function closeThanks(){clearTimeout(tyT);if(ty.open)ty.close();else if(ty.hasAttribute("open"))ty.removeAttribute("open");scrollTo(0,0);startBack()}
+function showThanks(){location.hash="#results";scrollTo(0,0);try{ty.showModal()}catch(_){ty.setAttribute("open","")}$("tyRes").focus();clearTimeout(tyT);tyT=setTimeout(closeThanks,TY_AUTO*1000)}
+$("tyRes").addEventListener("click",closeThanks);
+ty.addEventListener("cancel",e=>{e.preventDefault();closeThanks()});
+ty.addEventListener("click",e=>{if(e.target===ty)closeThanks()});
+$("backStay").addEventListener("click",stopBack);
+$("backNow").addEventListener("click",()=>{stopBack();location.hash="#form";scrollTo(0,0)});
+addEventListener("hashchange",()=>{if(location.hash!=="#results")stopBack()});
 
 function setLive(t,ok){$("live").innerHTML=`<i style="${ok?"":"background:#f6b26b;animation:none"}"></i>${esc(t)}`}
 
