@@ -148,7 +148,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px;display:
 .cm{list-style:none;padding:0;margin:6px 0 0}
 .cm li{background:var(--bg);border-radius:10px;padding:8px 12px;margin-bottom:6px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .cm li em{font-style:normal;font-size:12px;color:var(--mute);margin-left:8px}
-.tools[hidden],.lock[hidden]{display:none}
+.tools[hidden],.lock[hidden],#copy[hidden]{display:none}
 .lock{display:inline-flex;gap:8px;align-items:center}
 .lock input{min-height:48px;width:120px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:18px;background:var(--card);color:var(--ink)}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;align-items:center}
@@ -181,7 +181,8 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px;display:
     <h2 class="sec" id="voiceH">YOUR VOICE MATTERS</h2>
     <div id="voice"></div>
     <div class="tools" id="tools">
-      <button class="btn ghost" id="copy" type="button">🔒 คัดลอกสรุปผล + คำเขียน (เฉพาะผู้ดูแล)</button>
+      <button class="btn ghost" id="copy" type="button">🔒 สรุปผลสำหรับผู้ดูแล</button>
+      <span id="adm" class="lock" hidden><button class="btn" id="rOpen" type="button">เปิดรายงานสรุป</button><button class="btn ghost" id="rDl" type="button">ดาวน์โหลด .html</button><button class="btn ghost" id="rCopy" type="button">คัดลอก (Excel / Word)</button></span>
       <span id="lock" class="lock" hidden><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="ใส่รหัส" aria-label="รหัสผู้ดูแล"><button class="btn" id="pinOk" type="button">ยืนยัน</button></span>
       <span id="copyMsg" class="meta" style="font-size:14px;color:var(--mute)"></span>
     </div>
@@ -289,10 +290,134 @@ const PIN_H="abdd3028";
 const fnv=x=>{let h=0x811c9dc5;for(const c of new TextEncoder().encode(x)){h^=c;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")};
 try{localStorage.removeItem("ct-survey-admin")}catch(_){}
 let unlocked=false;
-$("copy").addEventListener("click",()=>{if(unlocked)return doCopy();$("lock").hidden=false;$("copyMsg").textContent="";$("pin").focus()});
-const tryPin=()=>{const p=$("pin");if(fnv("ct-outing-2026:"+p.value.trim())===PIN_H){unlocked=true;p.value="";$("lock").hidden=true;$("copy").textContent="คัดลอกสรุปผล + คำเขียน";doCopy()}else{p.value="";p.focus();$("copyMsg").textContent="รหัสไม่ถูกต้อง"}};
+$("copy").addEventListener("click",()=>{if(unlocked)return;$("lock").hidden=false;$("copyMsg").textContent="";$("pin").focus()});
+const tryPin=()=>{const p=$("pin");if(fnv("ct-outing-2026:"+p.value.trim())===PIN_H){unlocked=true;p.value="";$("lock").hidden=true;$("copy").hidden=true;$("adm").hidden=false;$("copyMsg").textContent="";openReport()}else{p.value="";p.focus();$("copyMsg").textContent="รหัสไม่ถูกต้อง"}};
 $("pinOk").addEventListener("click",tryPin);
 $("pin").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();tryPin()}});
+$("rOpen").addEventListener("click",()=>openReport());$("rDl").addEventListener("click",()=>dlReport());$("rCopy").addEventListener("click",()=>doCopy());
+// รายงานสรุปผลแบบ HTML (เปิดแท็บใหม่ / ดาวน์โหลด) — สร้างจากข้อมูลล่าสุดในหน้า
+const RC={5:"#0f6e7e",4:"#3fa3a8",3:"#e5b84a",2:"#ec8a57",1:"#d9483b"};
+function buildReport(){
+ const all=window.__all||[],N=rows.length,avg=window.__avg||0,has=!!window.__cnt;
+ const now=new Date(),TH=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+ const when=`${now.getDate()} ${TH[now.getMonth()]} ${now.getFullYear()+543} เวลา ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")} น.`;
+ const rated=all.filter(q=>q.k).sort((a,b)=>b.avg-a.avg);
+ const top=rated.slice(0,3),low=rated.length>5?rated.slice(-3).reverse():[];
+ const cmOf=n=>rows.map(r=>[r.c?.["q"+n],r.r?.["q"+n]]).filter(x=>x[0]);
+ const vOf=n=>rows.map(r=>r.c?.["v"+n]).filter(Boolean);
+ const nCm=all.reduce((a,q)=>a+cmOf(q.n).length,0),nV=OQ.reduce((a,[n])=>a+vOf(n).length,0);
+ const bar=q=>q.k?`<div class="stk">${LV.map(([v])=>q.d[v]?`<i style="width:${q.d[v]/q.k*100}%;background:${RC[v]}"></i>`:"").join("")}</div>`:`<div class="stk"></div>`;
+ const lvc=a=>a>=4.51?RC[5]:a>=3.51?RC[4]:a>=2.51?RC[3]:a>=1.51?RC[2]:RC[1];
+ const chip=v=>v>=1?`<span class="chip" style="background:${RC[v]}">${v} คะแนน</span>`:v===0?`<span class="chip na">N/A</span>`:"";
+ const info=n=>QS.find(x=>x[0]===n)||[];
+ const css=`
+@page{size:A4;margin:14mm 12mm}
+*{box-sizing:border-box}
+body{margin:0;background:#f6efe7;color:#2a1214;font:15px/1.65 "IBM Plex Sans Thai",system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3{font-family:Prompt,"IBM Plex Sans Thai",sans-serif;font-weight:600;line-height:1.25;margin:0}
+.page{max-width:980px;margin:0 auto;padding:0 24px 48px}
+.hero{background:linear-gradient(135deg,#7d0d15 0%,#a3161f 55%,#c4302a 100%);color:#fff;border-radius:0 0 28px 28px;padding:36px 40px 0;overflow:hidden;position:relative}
+.hero:after{content:"";position:absolute;right:-80px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 70%)}
+.eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.hero h1{font-size:clamp(28px,4.2vw,42px);margin:8px 0 4px;letter-spacing:.01em}
+.hero .lead{font-size:17px;opacity:.95}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 24px}
+.hero .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px 14px;font-size:13.5px}
+.hero img{display:block;width:100%;height:260px;object-fit:cover;object-position:center 40%;border-radius:18px 18px 0 0;border:3px solid rgba(255,255,255,.85);border-bottom:0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:-1px 0 0;padding:22px 0 8px}
+.kpi{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 2px 0 #ecdcd3}
+.kpi b{display:block;font-family:Prompt,sans-serif;font-size:32px;line-height:1.1;color:#a3161f}
+.kpi b small{font-size:16px;color:#7a6062;font-weight:500}
+.kpi span{font-size:13.5px;color:#7a6062}
+section{margin-top:34px}
+.sh{display:flex;align-items:baseline;gap:12px;margin-bottom:14px;border-bottom:2px solid #a3161f;padding-bottom:6px}
+.sh h2{font-size:22px;color:#a3161f}
+.sh p{margin:0;color:#7a6062;font-size:14px}
+.card{background:#fff;border-radius:16px;padding:18px 20px;box-shadow:0 2px 0 #ecdcd3;break-inside:avoid}
+.hl{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hl h3{font-size:16px;margin-bottom:8px}
+.hl ol{margin:0;padding-left:22px}.hl li{margin:4px 0}.hl li b{float:right;font-family:Prompt,sans-serif}
+.good h3{color:#0f6e7e}.warn h3{color:#c0392b}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:#7a6062;margin:0 0 10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.rank{display:grid;grid-template-columns:28px minmax(150px,1.3fr) 2fr 54px 92px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #f1e5dd;break-inside:avoid}
+.rank:last-child{border-bottom:0}
+.rank .no{font-family:Prompt,sans-serif;color:#b59c9c;text-align:right}
+.rank .t{font-weight:500}
+.rank .v{font-family:Prompt,sans-serif;font-size:18px;text-align:right}
+.lv{font-size:12.5px;border-radius:999px;padding:2px 10px;color:#fff;text-align:center;white-space:nowrap}
+.stk{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#f1e5dd}
+.stk i{display:block;height:100%}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:7px 8px;border-bottom:1px solid #f1e5dd;text-align:center}
+th{background:#fbefe9;color:#7a1016;font-weight:600}
+td.l,th.l{text-align:left}
+tr.sum td{font-weight:600;background:#fbf4ec}
+.q{margin-bottom:16px}
+.qh{display:flex;gap:14px;align-items:flex-start}
+.qn{flex:none;width:38px;height:38px;border-radius:12px;background:#a3161f;color:#fff;font-family:Prompt,sans-serif;display:grid;place-items:center;font-size:17px}
+.qh .tt{flex:1}
+.qh h3{font-size:17.5px}
+.qh .en{font-size:13px;color:#7a6062;font-weight:500;margin-left:6px}
+.qh .ds{font-size:13.5px;color:#7a6062;margin-top:2px}
+.score{flex:none;text-align:right}
+.score b{font-family:Prompt,sans-serif;font-size:26px;line-height:1}
+.score div{font-size:12px;color:#7a6062}
+.q .stk{margin:12px 0 4px}
+.q .st{font-size:12.5px;color:#7a6062}
+.cms{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.cms li{background:#fbf6f1;border-left:4px solid #e3cfc4;border-radius:8px;padding:8px 12px;break-inside:avoid}
+.chip{display:inline-block;font-size:11.5px;color:#fff;border-radius:999px;padding:0 8px;margin-left:8px;vertical-align:1px;white-space:nowrap}
+.chip.na{background:#9a8a8a}
+.none{font-size:13px;color:#b59c9c;margin-top:8px}
+.vq{margin-bottom:20px}
+.vq .qh{margin-bottom:10px}
+.ans{columns:2;column-gap:12px}
+.ans div{break-inside:avoid;background:#fff;border-radius:12px;padding:10px 14px;margin:0 0 12px;box-shadow:0 1px 0 #ecdcd3;position:relative;padding-left:34px}
+.ans div:before{content:"“";position:absolute;left:10px;top:2px;font:600 28px/1 Prompt,serif;color:#e0a39d}
+.foot{margin-top:36px;font-size:12.5px;color:#7a6062;text-align:center;line-height:1.8}
+.bar{position:fixed;top:14px;right:14px;display:flex;gap:8px;z-index:9}
+.bar button{font:600 14px "IBM Plex Sans Thai",sans-serif;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:#fff;color:#a3161f;box-shadow:0 4px 14px rgba(60,0,5,.25)}
+.bar button.p{background:#0f6e7e;color:#fff}
+@media (max-width:720px){.kpis{grid-template-columns:1fr 1fr}.hl{grid-template-columns:1fr}.ans{columns:1}.rank{grid-template-columns:22px 1fr 50px}.rank .stk,.rank .lv{grid-column:2/4}.hero{padding:26px 20px 0}.hero img{height:180px}.bar{position:static;justify-content:flex-end;padding:10px}}
+@media print{body{background:#fff}.bar{display:none}.page{padding:0}.hero{border-radius:18px}.card,.kpi,.ans div{box-shadow:0 0 0 1px #ecdcd3}section{break-inside:auto}.sh{break-after:avoid}.pb{break-before:page}}`;
+ const kpi=`<div class="kpis">
+  <div class="kpi"><b>${N}</b><span>ผู้ตอบแบบประเมิน (คน)</span></div>
+  <div class="kpi"><b>${has?f2(avg):"–"}<small> / 5</small></b><span>คะแนนเฉลี่ยรวม${has?" · ระดับ"+level(avg):""}</span></div>
+  <div class="kpi"><b>${has?(avg/5*100).toFixed(1)+"%":"–"}</b><span>ความพึงพอใจโดยรวม</span></div>
+  <div class="kpi"><b>${nCm+nV}</b><span>ความคิดเห็นและคำตอบปลายเปิด</span></div></div>`;
+ const li=a=>a.map(q=>`<li>${esc(q.t)} <b>${f2(q.avg)}</b></li>`).join("");
+ const hl=rated.length?`<section><div class="sh"><h2>ไฮไลต์</h2><p>จากค่าเฉลี่ยรายข้อ</p></div><div class="hl">
+  <div class="card good"><h3>จุดเด่น 3 อันดับแรก</h3><ol>${li(top)}</ol></div>
+  ${low.length?`<div class="card warn"><h3>ประเด็นที่ควรพัฒนา</h3><ol>${li(low)}</ol></div>`:""}</div></section>`:"";
+ const legend=`<div class="legend">${LV.map(([v,l])=>`<span><i style="background:${RC[v]}"></i>${v} ${l}</span>`).join("")}</div>`;
+ const rank=`<section><div class="sh"><h2>คะแนนรายข้อ</h2><p>เรียงจากคะแนนเฉลี่ยมากไปน้อย</p></div><div class="card">${legend}${rated.map((q,i)=>`<div class="rank"><div class="no">${i+1}</div><div class="t">${esc(q.t)}</div>${bar(q)}<div class="v">${f2(q.avg)}</div><div class="lv" style="background:${lvc(q.avg)}">${level(q.avg)}</div></div>`).join("")}</div></section>`;
+ const table=`<section><div class="sh"><h2>ตารางสถิติ</h2><p>จำนวนผู้ให้คะแนนแต่ละระดับ</p></div><div class="card" style="padding:8px 10px;overflow-x:auto"><table><thead><tr><th>ข้อ</th><th class="l">หัวข้อ</th><th>n</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th><th>N/A</th><th>เฉลี่ย</th><th>S.D.</th><th>ระดับ</th></tr></thead><tbody>
+  ${all.map(q=>`<tr><td>${q.n}</td><td class="l">${esc(q.t)}</td><td>${q.k}</td>${[5,4,3,2,1].map(v=>`<td>${q.d[v]}</td>`).join("")}<td>${q.na}</td><td><b>${q.k?f2(q.avg):"–"}</b></td><td>${q.k?f2(q.sd):"–"}</td><td>${q.k?level(q.avg):"–"}</td></tr>`).join("")}
+  ${has?`<tr class="sum"><td></td><td class="l">รวมทุกข้อ</td><td colspan="7"></td><td>${f2(avg)}</td><td></td><td>${level(avg)}</td></tr>`:""}</tbody></table></div></section>`;
+ const per=`<section class="pb"><div class="sh"><h2>ความคิดเห็นรายข้อ</h2><p>${nCm} ความคิดเห็นจากผู้ตอบ</p></div>${all.map(q=>{const [,,en,ds]=info(q.n);const c=cmOf(q.n);
+  return `<div class="card q"><div class="qh"><div class="qn">${q.n}</div><div class="tt"><h3>${esc(q.t)}<span class="en">${esc(en||"")}</span></h3><div class="ds">${esc(ds||"")}</div></div>
+  <div class="score"><b style="color:${q.k?lvc(q.avg):"#b59c9c"}">${q.k?f2(q.avg):"–"}</b><div>${q.k?"ระดับ"+level(q.avg):""}</div></div></div>
+  ${bar(q)}<div class="st">${q.k?`S.D. ${f2(q.sd)} · ผู้ให้คะแนน ${q.k} คน${q.na?` · N/A ${q.na} คน`:""} · ${LV.map(([v])=>`${v}=${q.d[v]}`).join(" ")}`:"ยังไม่มีคะแนน"}</div>
+  ${c.length?`<ul class="cms">${c.map(([t,v])=>`<li>${esc(t)}${chip(v)}</li>`).join("")}</ul>`:`<div class="none">ไม่มีความคิดเห็นเพิ่มเติม</div>`}</div>`}).join("")}</section>`;
+ const voice=`<section class="pb"><div class="sh"><h2>YOUR VOICE MATTERS</h2><p>คำถามปลายเปิด ${nV} คำตอบ</p></div>${OQ.map(([n,t,en,ql])=>{const a=vOf(n);
+  return `<div class="vq"><div class="qh"><div class="qn" style="background:#0f6e7e">V${n}</div><div class="tt"><h3>${esc(t)}<span class="en">${esc(en)}</span></h3><div class="ds">${esc(ql)} · ${a.length} คำตอบ</div></div></div>
+  ${a.length?`<div class="ans">${a.map(x=>`<div>${esc(x).replace(/\n/g,"<br>")}</div>`).join("")}</div>`:`<div class="none">ยังไม่มีคำตอบ</div>`}</div>`}).join("")}</section>`;
+ const fn=`CT-Outing-2026-สรุปผล-${now.getFullYear()}${String(now.getMonth()+1).padStart(2,"0")}${String(now.getDate()).padStart(2,"0")}.html`;
+ return `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>รายงานสรุปผล CT OUTING 2026 — YOUR VOICE MATTERS</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet"><style>${css}</style></head><body>
+<div class="bar"><button class="p" onclick="print()">พิมพ์ / บันทึก PDF</button><button onclick="dl()">ดาวน์โหลด .html</button></div>
+<div class="page"><header class="hero"><div class="eyebrow">บริษัท เจริญทัศน์ จำกัด · รายงานสรุปผลการประเมิน</div>
+<h1>CT OUTING 2026 · YOUR VOICE MATTERS</h1><div class="lead">ผลการประเมินความพึงพอใจการจัดงาน CT Outing 2026 After Hours</div>
+<div class="meta"><span>AVANI+ Riverside Bangkok Hotel</span><span>2 วัน 1 คืน</span><span>ข้อมูล ณ ${when}</span></div>
+<img src="${new URL("cover.jpg?v=2",location.href).href}" alt="ภาพหมู่ CT Outing 2026"></header>
+${kpi}${hl}${rank}${table}${per}${voice}
+<div class="foot">เกณฑ์แปลผล: 4.51–5.00 มากที่สุด · 3.51–4.50 มาก · 2.51–3.50 ปานกลาง · 1.51–2.50 น้อย · 1.00–1.50 น้อยที่สุด<br>ข้อที่ตอบ “N/A” ไม่นำมาคิดค่าเฉลี่ย · ความพึงพอใจโดยรวม (%) = คะแนนเฉลี่ยรวม ÷ 5 × 100<br>จัดทำจากแบบประเมินออนไลน์ CT OUTING 2026 · ผู้ตอบ ${N} คน</div></div>
+<script>function dl(){var b=document.querySelector(".bar");b.remove();var h="<!DOCTYPE html>\\n"+document.documentElement.outerHTML;document.querySelector(".page").before(b);var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([h],{type:"text/html"}));a.download=${JSON.stringify(fn)};document.body.appendChild(a);a.click();a.remove()}<\/script>
+</body></html>`;
+}
+function openReport(){const u=URL.createObjectURL(new Blob([buildReport()],{type:"text/html"}));const w=window.open(u,"_blank");if(!w){$("copyMsg").textContent="เบราว์เซอร์บล็อกหน้าต่างใหม่ — กด “เปิดรายงานสรุป” อีกครั้ง"}}
+function dlReport(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buildReport()],{type:"text/html"}));const d=new Date();a.download=`CT-Outing-2026-สรุปผล-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}.html`;document.body.appendChild(a);a.click();a.remove()}
 const doCopy=async()=>{
  const all=window.__all||[];
  const H=["ข้อ","หัวข้อ","จำนวนผู้ให้คะแนน","5","4","3","2","1","ไม่ได้ใช้","ค่าเฉลี่ย","S.D.","ระดับ"];
