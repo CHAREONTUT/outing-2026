@@ -179,7 +179,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px;display:
     <h2 class="sec" id="voiceH">YOUR VOICE MATTERS</h2>
     <div id="voice"></div>
     <div class="tools" id="tools" hidden>
-      <button class="btn ghost" id="copy" type="button">คัดลอกสรุปผล (วางใน Excel ได้)</button>
+      <button class="btn ghost" id="copy" type="button">คัดลอกสรุปผล + คำเขียน (วางใน Excel / Word ได้)</button>
       <span id="copyMsg" class="meta" style="font-size:14px;color:var(--mute)"></span>
     </div>
     <p class="ext">เกณฑ์แปลผล: 4.51–5.00 มากที่สุด · 3.51–4.50 มาก · 2.51–3.50 ปานกลาง · 1.51–2.50 น้อย · 1.00–1.50 น้อยที่สุด — ข้อที่ตอบ “N/A” ไม่นำมาคิดค่าเฉลี่ย</p>
@@ -290,11 +290,31 @@ const ADMIN_H="d0f3e1d3913327e9053c06251701a69f1cc29214a8e53a4b05562ec313211f6a"
   history.replaceState(null,"",location.pathname+location.hash)}
  $("tools").hidden=!ok})();
 $("copy").addEventListener("click",async()=>{
- const all=window.__all||[];const lines=[["ข้อ","หัวข้อ","จำนวนผู้ให้คะแนน","5","4","3","2","1","ไม่ได้ใช้","ค่าเฉลี่ย","S.D.","ระดับ"].join("\t")];
- for(const q of all)lines.push([q.n,q.t,q.k,q.d[5],q.d[4],q.d[3],q.d[2],q.d[1],q.na,q.k?f2(q.avg):"",q.k?f2(q.sd):"",q.k?level(q.avg):""].join("\t"));
- if(window.__cnt)lines.push(["","รวมทุกข้อ","","","","","","","",f2(window.__avg),"",level(window.__avg)].join("\t"));
- for(const [n,t] of OQ)lines.push(["V"+n,t,rows.filter(r=>r.c?.["v"+n]).length+" คำตอบ"].join("\t"));
- try{await navigator.clipboard.writeText(lines.join("\n"));$("copyMsg").textContent="คัดลอกแล้ว — วางใน Excel ได้เลย"}catch(_){$("copyMsg").textContent="คัดลอกไม่สำเร็จ ลองอีกครั้ง"}
+ const all=window.__all||[];
+ const H=["ข้อ","หัวข้อ","จำนวนผู้ให้คะแนน","5","4","3","2","1","ไม่ได้ใช้","ค่าเฉลี่ย","S.D.","ระดับ"];
+ const tbl=all.map(q=>[q.n,q.t,q.k,q.d[5],q.d[4],q.d[3],q.d[2],q.d[1],q.na,q.k?f2(q.avg):"",q.k?f2(q.sd):"",q.k?level(q.avg):""]);
+ if(window.__cnt)tbl.push(["","รวมทุกข้อ","","","","","","","",f2(window.__avg),"",level(window.__avg)]);
+ for(const [n,t] of OQ)tbl.push(["V"+n,t,rows.filter(r=>r.c?.["v"+n]).length+" คำตอบ"]);
+ // เนื้อหาคำเขียน: หัวข้อ + รายละเอียดหัวข้อ + ข้อความทุกรายการ
+ const secs=[];
+ for(const q of all){const ds=(QS.find(x=>x[0]===q.n)||[])[3]||"";
+  const it=rows.map(r=>[r.c?.["q"+q.n],r.r?.["q"+q.n]]).filter(x=>x[0]).map(([t,v])=>[t,v>=1?v+" คะแนน":v===0?"N/A":""]);
+  secs.push({h:`ข้อ ${q.n}. ${q.t}`,d:[ds,q.k?`ค่าเฉลี่ย ${f2(q.avg)} (ระดับ${level(q.avg)}) · S.D. ${f2(q.sd)} · ผู้ให้คะแนน ${q.k} คน${q.na?` · N/A ${q.na} คน`:""}`:"ยังไม่มีคะแนน",`ความคิดเห็นเพิ่มเติม ${it.length} รายการ`],it,c:"คะแนนที่ให้"})}
+ for(const [n,t,en,ql] of OQ){const it=rows.map(r=>r.c?.["v"+n]).filter(Boolean).map(x=>[x]);
+  secs.push({h:`${VOICE_T.split(" — ")[0]} ${n}. ${t}`,d:[`คำถาม: ${ql}`,`คำตอบ ${it.length} รายการ`],it})}
+ // ข้อความล้วน (TSV): ตัด tab/ขึ้นบรรทัดในคำเขียนให้อยู่ในช่องเดียว
+ const cl=x=>String(x??"").replace(/[\t\r\n]+/g," / ").replace(/"/g,"”");
+ const L=[H.join("\t"),...tbl.map(r=>r.join("\t")),"","เนื้อหาคำเขียน"];
+ for(const s of secs){L.push("",s.h,...s.d.filter(Boolean).map(cl));s.it.forEach((x,i)=>L.push([i+1,...x].map(cl).join("\t")))}
+ // HTML: วางใน Excel / Word / Google Docs แล้วได้หัวข้อและตาราง
+ const td=(x,b)=>`<td style="border:1px solid #bbb;padding:4px 6px;vertical-align:top${b?";font-weight:bold;background:#f3e6e6":""}">${esc(x).replace(/\n/g,"<br>")}</td>`;
+ let h=`<meta charset="utf-8"><h2>สรุปผลการประเมิน CT OUTING 2026 (ผู้ตอบ ${rows.length} คน)</h2><table style="border-collapse:collapse"><tr>${H.map(x=>td(x,1)).join("")}</tr>${tbl.map(r=>`<tr>${r.map(x=>td(x)).join("")}</tr>`).join("")}</table><h2>เนื้อหาคำเขียน</h2>`;
+ for(const s of secs){h+=`<h3>${esc(s.h)}</h3>${s.d.filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join("")}`;
+  if(s.it.length)h+=`<table style="border-collapse:collapse"><tr>${td("ลำดับ",1)}${td("ข้อความ",1)}${s.c?td(s.c,1):""}</tr>${s.it.map((x,i)=>`<tr>${td(i+1)}${x.map(y=>td(y)).join("")}</tr>`).join("")}</table>`}
+ const txt=L.join("\n");
+ try{if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({"text/plain":new Blob([txt],{type:"text/plain"}),"text/html":new Blob([h],{type:"text/html"})})]);else await navigator.clipboard.writeText(txt);
+  $("copyMsg").textContent="คัดลอกแล้ว (ตารางสรุป + เนื้อหาคำเขียน) — วางใน Excel / Word / Google Docs ได้เลย"}
+ catch(_){try{await navigator.clipboard.writeText(txt);$("copyMsg").textContent="คัดลอกแล้ว (ข้อความล้วน)"}catch(_){$("copyMsg").textContent="คัดลอกไม่สำเร็จ ลองอีกครั้ง"}}
 });
 
 const ty=$("thanks");
