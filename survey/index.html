@@ -148,7 +148,9 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px;display:
 .cm{list-style:none;padding:0;margin:6px 0 0}
 .cm li{background:var(--bg);border-radius:10px;padding:8px 12px;margin-bottom:6px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .cm li em{font-style:normal;font-size:12px;color:var(--mute);margin-left:8px}
-.tools[hidden]{display:none}
+.tools[hidden],.lock[hidden]{display:none}
+.lock{display:inline-flex;gap:8px;align-items:center}
+.lock input{min-height:48px;width:120px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:18px;background:var(--card);color:var(--ink)}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;align-items:center}
 @media(max-width:600px){.hero{grid-template-columns:1fr}}
 .back{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--teal2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:16px;font-size:15px}
@@ -178,8 +180,9 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px;display:
     <div class="rows" id="rows"></div>
     <h2 class="sec" id="voiceH">YOUR VOICE MATTERS</h2>
     <div id="voice"></div>
-    <div class="tools" id="tools" hidden>
-      <button class="btn ghost" id="copy" type="button">คัดลอกสรุปผล + คำเขียน (วางใน Excel / Word ได้)</button>
+    <div class="tools" id="tools">
+      <button class="btn ghost" id="copy" type="button">🔒 คัดลอกสรุปผล + คำเขียน (เฉพาะผู้ดูแล)</button>
+      <span id="lock" class="lock" hidden><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="ใส่รหัส" aria-label="รหัสผู้ดูแล"><button class="btn" id="pinOk" type="button">ยืนยัน</button></span>
       <span id="copyMsg" class="meta" style="font-size:14px;color:var(--mute)"></span>
     </div>
     <p class="ext">เกณฑ์แปลผล: 4.51–5.00 มากที่สุด · 3.51–4.50 มาก · 2.51–3.50 ปานกลาง · 1.51–2.50 น้อย · 1.00–1.50 น้อยที่สุด — ข้อที่ตอบ “N/A” ไม่นำมาคิดค่าเฉลี่ย</p>
@@ -281,15 +284,16 @@ function render(){
 }
 render();
 
-// ปุ่ม "คัดลอกสรุปผล" แสดงเฉพาะผู้ดูแลที่เปิดด้วยลิงก์ ?admin=<รหัส> (เก็บเฉพาะ hash ของรหัสไว้ในหน้า)
-const ADMIN_H="d0f3e1d3913327e9053c06251701a69f1cc29214a8e53a4b05562ec313211f6a",AKEY="ct-survey-admin";
-(async()=>{let ok=false;try{ok=localStorage.getItem(AKEY)===ADMIN_H}catch(_){}
- const k=new URLSearchParams(location.search).get("admin");
- if(k){try{const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(k)))].map(b=>b.toString(16).padStart(2,"0")).join("");
-  if(h===ADMIN_H){ok=true;try{localStorage.setItem(AKEY,ADMIN_H)}catch(_){}}}catch(_){}
-  history.replaceState(null,"",location.pathname+location.hash)}
- $("tools").hidden=!ok})();
-$("copy").addEventListener("click",async()=>{
+// ปุ่ม "คัดลอกสรุปผล" ล็อกด้วยรหัสผู้ดูแล (เก็บเฉพาะ hash ในหน้า, ไม่จำค่าในเครื่อง ต้องใส่รหัสทุกครั้งที่โหลดหน้า)
+const PIN_H="abdd3028";
+const fnv=x=>{let h=0x811c9dc5;for(const c of new TextEncoder().encode(x)){h^=c;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")};
+try{localStorage.removeItem("ct-survey-admin")}catch(_){}
+let unlocked=false;
+$("copy").addEventListener("click",()=>{if(unlocked)return doCopy();$("lock").hidden=false;$("copyMsg").textContent="";$("pin").focus()});
+const tryPin=()=>{const p=$("pin");if(fnv("ct-outing-2026:"+p.value.trim())===PIN_H){unlocked=true;p.value="";$("lock").hidden=true;$("copy").textContent="คัดลอกสรุปผล + คำเขียน";doCopy()}else{p.value="";p.focus();$("copyMsg").textContent="รหัสไม่ถูกต้อง"}};
+$("pinOk").addEventListener("click",tryPin);
+$("pin").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();tryPin()}});
+const doCopy=async()=>{
  const all=window.__all||[];
  const H=["ข้อ","หัวข้อ","จำนวนผู้ให้คะแนน","5","4","3","2","1","ไม่ได้ใช้","ค่าเฉลี่ย","S.D.","ระดับ"];
  const tbl=all.map(q=>[q.n,q.t,q.k,q.d[5],q.d[4],q.d[3],q.d[2],q.d[1],q.na,q.k?f2(q.avg):"",q.k?f2(q.sd):"",q.k?level(q.avg):""]);
@@ -315,7 +319,7 @@ $("copy").addEventListener("click",async()=>{
  try{if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({"text/plain":new Blob([txt],{type:"text/plain"}),"text/html":new Blob([h],{type:"text/html"})})]);else await navigator.clipboard.writeText(txt);
   $("copyMsg").textContent="คัดลอกแล้ว (ตารางสรุป + เนื้อหาคำเขียน) — วางใน Excel / Word / Google Docs ได้เลย"}
  catch(_){try{await navigator.clipboard.writeText(txt);$("copyMsg").textContent="คัดลอกแล้ว (ข้อความล้วน)"}catch(_){$("copyMsg").textContent="คัดลอกไม่สำเร็จ ลองอีกครั้ง"}}
-});
+};
 
 const ty=$("thanks");
 // หลังส่ง: ขึ้นคำขอบคุณ (ปิดเองใน 15 วิ) -> อยู่หน้าผลเรียลไทม์ 60 วิให้ได้อ่าน -> กลับหน้าแบบประเมินว่าง ๆ ให้คนถัดไป
